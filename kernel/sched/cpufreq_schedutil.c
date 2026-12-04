@@ -269,7 +269,7 @@ static void sugov_update_commit(struct sugov_policy *sg_policy, u64 time,
 	}
 }
 
-#define TARGET_LOAD 80
+#define TARGET_LOAD 60
 /**
  * get_next_freq - Compute a new frequency for a given cpufreq policy.
  * @sg_policy: schedutil policy object to compute the new frequency for.
@@ -413,7 +413,7 @@ static inline bool sugov_cpu_is_busy(struct sugov_cpu *sg_cpu) { return false; }
 #endif /* CONFIG_NO_HZ_COMMON */
 
 #define NL_RATIO 75
-#define DEFAULT_HISPEED_LOAD 90
+#define DEFAULT_HISPEED_LOAD 70
 #define DEFAULT_CPU0_RTG_BOOST_FREQ 1000000
 #define DEFAULT_CPU4_RTG_BOOST_FREQ 0
 #define DEFAULT_CPU7_RTG_BOOST_FREQ 0
@@ -522,7 +522,7 @@ static void sugov_update_single(struct update_util_data *hook, u64 time,
 		 * Do not reduce the frequency if the CPU has not been idle
 		 * recently, as the reduction is likely to be premature then.
 		 */
-		  if (policy->cpu == 7 && util > 25) {
+		  if (policy->cpu == 7 && util > 15) {
 	unsigned int target = policy->max * 70 / 100;
 	if (next_f < target)
 		next_f = target;
@@ -589,7 +589,7 @@ static unsigned int sugov_next_freq_shared(struct sugov_cpu *sg_cpu, u64 time)
 	unsigned int next_f = get_next_freq(sg_policy, util, max);
 
 	/* ========= 新增：中核cluster强制保底高频 ========= */
-	if (policy->cpu == 4 && util > 120) {
+	if (policy->cpu == 4 && util > 100) {
 		unsigned int target = policy->max * 70 / 100;
 		if (next_f < target)
 			next_f = target;
